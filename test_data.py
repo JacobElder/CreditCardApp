@@ -11,7 +11,7 @@ HERE = Path(__file__).parent
 CANONICAL = set(rw.CATEGORY_ALIASES.values())
 # Categories that legitimately have no alias: one-off rotating partners and niche fixed bonuses
 KNOWN_OTHER = {
-    "Department Stores", "Movie Theaters", "Online Shopping",
+    "Movie Theaters", "Online Shopping",
     "American Heart Association", "American Red Cross", "Chase Travel", "Feeding America",
     "Norwegian Cruise Line", "United Way",
 }

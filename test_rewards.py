@@ -263,6 +263,9 @@ def test_clean_rotating_counts_blank_year_as_undated():
     ("EV charging", "Gas"),
     ("Transportation", "Transit"),
     ("Grocery Store Purchases", "Grocery Stores"),
+    ("Home", "Home Improvement"),
+    ("Department", "Department Stores"),
+    ("Department stores", "Department Stores"),
 ])
 def test_normalize_category_more(raw, expected):
     assert rw.normalize_category(raw) == expected
