@@ -80,6 +80,10 @@ CATEGORY_ALIASES = {
     "live entertainment": "Entertainment",
     "home improvement": "Home Improvement",
     "home improvement stores": "Home Improvement",
+    "home": "Home Improvement",  # Doctor of Credit's shorthand in headings
+    "department": "Department Stores",
+    "department store": "Department Stores",
+    "department stores": "Department Stores",
     "drugstores": "Drugstores",
     "drug stores": "Drugstores",
     "drugstore": "Drugstores",
