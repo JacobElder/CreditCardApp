@@ -108,6 +108,13 @@ CATEGORY_ALIASES = {
     "everything": EVERYTHING,
 }
 
+# Categories that legitimately have no alias: one-off rotating partners and niche fixed bonuses
+KNOWN_OTHER_CATEGORIES = {
+    "Movie Theaters", "Online Shopping",
+    "American Heart Association", "American Red Cross", "Chase Travel", "Feeding America",
+    "Norwegian Cruise Line", "United Way",
+}
+
 _FILLER_PREFIXES = ("select ", "eligible ")
 
 
@@ -134,6 +141,11 @@ def normalize_category(raw):
         return CATEGORY_ALIASES[key]
     raw = " ".join(re.sub(r"[™℠®]", "", raw).split())
     return raw.title() if raw == raw.lower() else raw
+
+
+def unfamiliar_categories(categories):
+    """Normalized names that are neither canonical nor known one-offs; often a new spelling."""
+    return set(categories) - set(CATEGORY_ALIASES.values()) - KNOWN_OTHER_CATEGORIES
 
 
 def get_issuer(card_name):

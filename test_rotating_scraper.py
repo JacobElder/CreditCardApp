@@ -506,6 +506,36 @@ def test_main_warns_but_passes_when_a_site_is_unreachable(tmp_path, monkeypatch,
     assert "::warning::Q4 2026 frequentmiler: UNREACHABLE request failed: ReadTimeout" in capsys.readouterr().out
 
 
+def test_main_alerts_once_about_an_unfamiliar_category(tmp_path, monkeypatch, capsys):
+    path = _seed_current_quarter(tmp_path, monkeypatch)
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    found = rs.merge_rows([_row("Discover It", c, 4, "doctorofcredit") for c in ("Gas", "Car Washes", "United Way")])
+    monkeypatch.setattr(rs, "fetch_all", lambda y, q: (found, {"doctorofcredit": "ok"}))
+    args = ["--csv", str(path), "--quarter", "2026-4"]
+
+    assert rs.main(args) == 3
+    out = capsys.readouterr().out
+    alert, = [line for line in out.splitlines() if line.startswith("::error::")]
+    assert "Car Washes" in alert and "CATEGORY_ALIASES" in alert
+    assert "United Way" not in alert  # a known one-off partner
+    assert "Car Washes" in set(rs.load_csv(path)["Category"])  # saved, so the app can use it
+    assert "unfamiliar" in summary.read_text()
+
+    assert rs.main(args) == 0  # already reported, so later runs aren't blocked
+    assert "::error::" not in capsys.readouterr().out
+
+
+def test_main_reports_unfamiliar_category_even_if_a_source_failed(tmp_path, monkeypatch, capsys):
+    path = _seed_current_quarter(tmp_path, monkeypatch)
+    found = rs.merge_rows([_row("Discover It", "Car Washes", 4, "doctorofcredit")])
+    monkeypatch.setattr(rs, "fetch_all", lambda y, q: (found, {"doctorofcredit": "ok", "frequentmiler": "ERROR layout"}))
+    assert rs.main(["--csv", str(path), "--quarter", "2026-4"]) == 2
+    out = capsys.readouterr().out
+    assert "Car Washes" in out and "unfamiliar" in out and "::error::" not in out
+
+
 def test_main_fails_cleanly_on_unreadable_csv(tmp_path, monkeypatch, capsys):
     path = tmp_path / "rot.csv"
     path.write_text("Credit Card,Category\nDiscover It,Gas\n")
