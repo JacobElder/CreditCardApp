@@ -5,6 +5,7 @@ name: Update rotating categories
 # that both sources have filled in (or that were hand-edited) are skipped, so most days
 # make no requests for them and change nothing. The run fails, and GitHub emails you, if
 # the current quarter has no data or if a source's page layout changed and needs a fix.
+# It also fails once, after saving, when a category name isn't in rewards.py.
 # Timeouts and server errors are retried; a site that's still down only adds a warning,
 # since the next day's run will pick it up. Results from a source that still works are
 # committed either way.
@@ -37,8 +38,10 @@ jobs:
           cache: pip
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
+      # Skips the check for unfamiliar category names: the scraper reports those itself, and
+      # one already in the CSV shouldn't block later runs. test.yml still enforces it.
       - name: Run tests
-        run: python -m pytest -q
+        run: python -m pytest -q --deselect test_data.py::test_categories_are_canonical_or_known
       - name: Scrape
         run: python rotating_scraper.py ${{ inputs.force && '--force' || '' }}
       - name: Commit changes

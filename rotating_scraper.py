@@ -22,7 +22,15 @@ import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-from rewards import ROTATING_COLUMNS, DataError, clean_rotating, current_quarter, normalize_category, quarter_label
+from rewards import (
+    ROTATING_COLUMNS,
+    DataError,
+    clean_rotating,
+    current_quarter,
+    normalize_category,
+    quarter_label,
+    unfamiliar_categories,
+)
 
 USER_AGENT = "CreditCardRewardsApp/1.0 (+https://github.com/JacobElder/CreditCardApp)"
 CSV_PATH = Path(__file__).with_name("RotatingCategories.csv")
@@ -334,10 +342,18 @@ def main(argv=None):
         quarters = [current, next_quarter(*current)]
 
     try:
+        before = set(load_csv(args.csv)["Category"])
         report, errors, df = update_csv(args.csv, quarters, force=args.force)
     except ScrapeError as e:
         print(e, file=sys.stderr)
         return 1
+    # Only names this run added, so each one is reported once instead of failing every day
+    unfamiliar = unfamiliar_categories(set(df["Category"]) - before)
+    if unfamiliar:
+        report.append(f"saved unfamiliar categories: {', '.join(sorted(unfamiliar))}. Add each to CATEGORY_ALIASES "
+                      "(a new spelling) or KNOWN_OTHER_CATEGORIES (a new category) in rewards.py")
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::error::{report[-1]}")
     for line in report:
         print(line)
     summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
@@ -351,7 +367,7 @@ def main(argv=None):
     if errors:
         print(f"{errors} source(s) failed to parse; the scraper may need updating.", file=sys.stderr)
         return 2
-    return 0
+    return 3 if unfamiliar else 0
 
 
 if __name__ == "__main__":

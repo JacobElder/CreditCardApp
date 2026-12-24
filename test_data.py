@@ -8,13 +8,6 @@ import rewards as rw
 import rotating_scraper as rs
 
 HERE = Path(__file__).parent
-CANONICAL = set(rw.CATEGORY_ALIASES.values())
-# Categories that legitimately have no alias: one-off rotating partners and niche fixed bonuses
-KNOWN_OTHER = {
-    "Movie Theaters", "Online Shopping",
-    "American Heart Association", "American Red Cross", "Chase Travel", "Feeding America",
-    "Norwegian Cruise Line", "United Way",
-}
 
 
 @pytest.fixture(scope="module")
@@ -61,9 +54,10 @@ def test_rotating_quarters_are_well_formed(rotating):
 
 
 def test_categories_are_canonical_or_known(fixed, rotating):
-    # A new spelling (e.g. "Transportation") should get an alias rather than its own button
+    # A new spelling (e.g. "Transportation") should get an alias rather than its own button.
+    # The daily workflow deselects this test by name, so rename it there too.
     categories = set(fixed[1]["Category"]) | set(rotating[1]["Category"])
-    assert categories - CANONICAL - KNOWN_OTHER == set()
+    assert rw.unfamiliar_categories(categories) == set()
 
 
 def test_fixed_has_an_everyday_rate_card(fixed):

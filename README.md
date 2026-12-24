@@ -35,7 +35,7 @@ You can also trigger it from the repo's **Actions** tab (**Update rotating categ
 
 The `Source` column records which site reported each row. The updater keeps re-checking a quarter until both sites have contributed. If you edit a quarter by hand, set `Source` to `manual` (or leave it blank) and the updater will leave that quarter alone unless you pass `--force`.
 
-The run fails and GitHub emails you in two cases: the current quarter has no data, or a site's layout changed and its parser needs updating. The parsers live in `rotating_scraper.py` (`DoctorOfCredit`, `FrequentMiler`).
+The run fails and GitHub emails you in three cases: the current quarter has no data, a site's layout changed and its parser needs updating, or a category name is unfamiliar. An unfamiliar name is still saved and only fails the run that found it; add it to `CATEGORY_ALIASES` (a new spelling) or `KNOWN_OTHER_CATEGORIES` (a new category) in `rewards.py`. The parsers live in `rotating_scraper.py` (`DoctorOfCredit`, `FrequentMiler`).
 
 ## 🛠️ Development
 ```bash
